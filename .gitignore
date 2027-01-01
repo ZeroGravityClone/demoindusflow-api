@@ -1,0 +1,20 @@
+# Dependencias y artefactos
+node_modules/
+dist/
+.wrangler/
+
+# Segredos y variables locales (el patrón .example sí se versiona)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# Documentos de referencia (guía externa, no se versiona)
+docs/referencias/
+
+# Logs y temporales
+*.log
+*.tmp
+.DS_Store

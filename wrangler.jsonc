@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "indusflow-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  // Binding de D1 — el esquema vive en schema.sql (db:migrate:local)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "indusflow-db",
+      "database_id": "424b8acf-e802-4d6f-bbaf-a1860264162b"
+    }
+  ],
+
+  // Orígenes extra permitidos en CORS (los de siempre van hardcodeados:
+  // localhost:5173, 127.0.0.1:5173 y *.pages.dev). Ver .dev.vars.example.
+  "vars": {
+    "ALLOWED_ORIGINS": "",
+    // Timeout de la llamada a IA (ms) — debe quedar por debajo del timeout
+    // del Frontend (15 s) para que la PWA alcance a recibir la respuesta.
+    "AI_TIMEOUT_MS": "14000",
+    // Despliegue: modelos GRATUITOS (:free) con visión (aceptan foto).
+    // Verificado con scripts/check-ai.mjs --probe-free: los de Google (gemma)
+    // responden 429 upstream, estos 3 sí responden. Para volver a Gemini:
+    // comenta estas 2 y descomenta las 2 de abajo.
+    "OPENROUTER_MODEL_FAST": "particle-ai/particle-1:free",
+    "OPENROUTER_MODEL_FULL": "nvidia/nemotron-3.5-super-vl:free",
+    // Respaldo si el principal devuelve 429/contenido vacío (los :free se
+    // saturan rotando). Ver estado: node scripts/check-ai.mjs --probe-free
+    "OPENROUTER_MODEL_FALLBACKS": "nvidia/nemotron-3.5-super-vl:free,particle-ai/particle-1:free,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,google/gemma-4-26b-a4b-it:free,google/gemma-4-31b-it:free"
+    // "OPENROUTER_MODEL_FAST": "google/gemini-2.5-flash-lite",
+    // "OPENROUTER_MODEL_FULL": "google/gemini-2.5-flash"
+  }
+}

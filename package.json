@@ -1,0 +1,29 @@
+{
+  "name": "demoindusflow-api",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "IndusFlow AI — Backend (Cloudflare Workers + Hono + D1 + OpenRouter)",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 execute indusflow-db --local --file=./schema.sql",
+    "db:seed:local": "wrangler d1 execute indusflow-db --local --file=./seed.sql",
+    "db:reset:local": "wrangler d1 execute indusflow-db --local --file=./schema.sql && npm run db:seed:local",
+    "db:migrate:remote": "wrangler d1 execute indusflow-db --remote --file=./schema.sql",
+    "db:seed:remote": "node scripts/seed-remote.mjs",
+    "typecheck": "tsc --noEmit",
+    "seed:gen": "node scripts/gen-seed.mjs",
+    "test:unit": "node scripts/unit-test.mjs",
+    "test:e2e": "node scripts/e2e-test.mjs",
+    "test": "npm run typecheck && npm run test:unit && npm run test:e2e"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250129.0",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.0.0"
+  }
+}

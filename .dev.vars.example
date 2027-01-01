@@ -1,0 +1,31 @@
+# =============================================================
+#  Plantilla de .dev.vars  (este archivo SÍ está en git)
+#    cp .dev.vars.example .dev.vars
+#  Rellena .dev.vars con tus claves reales; nunca toques este.
+#  Formato: CLAVE=valor · # = comentario
+# =============================================================
+
+# ── 1) IA · OpenRouter ────────────────────────────────────────
+# MAIN: Gemini (automatización). Coste según token de OpenRouter.
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL_FAST=google/gemini-2.5-flash-lite
+OPENROUTER_MODEL_FULL=google/gemini-2.5-flash
+# ALTERNATIVA GRATUITA (:free, coste 0) — descomenta y comenta las 2 de arriba.
+# Ambos con visión (analyze/diagnose aceptan foto).
+# Ver con: node scripts/check-ai.mjs --probe-free  (gemma-4:*free → 429 upstream)
+# OPENROUTER_MODEL_FAST=particle-ai/particle-1:free
+# OPENROUTER_MODEL_FULL=nvidia/nemotron-3.5-super-vl:free
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+
+# ── 2) Cloudflare · despliegue y D1 ───────────────────────────
+# API Token: https://dash.cloudflare.com/profile/api-tokens
+# Permisos: Cloudflare Workers Scripts:Edit · D1:Edit · Account Settings:Read
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ACCOUNT_ID=
+
+# ── 3) GitHub · automatización de repo ────────────────────────
+# Fine-grained PAT: Contents R/W · Metadata R · Pull requests R/W · Issues R/W
+GH_TOKEN=
+
+# ── 4) Extras (reservado) ─────────────────────────────────────
+# NPM_TOKEN=
