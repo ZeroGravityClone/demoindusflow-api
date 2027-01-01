@@ -1,0 +1,64 @@
+# CI/CD del Backend (API → Cloudflare Workers)
+#
+# Flujo: push a main → tests → deploy del Worker → sincroniza el secreto
+# de IA si está definido. Los commits/push los hace el usuario manualmente
+# (GitHub Desktop). Requiere los secrets del repo:
+#   CLOUDFLARE_API_TOKEN   (Workers Scripts: Edit · D1: Edit · Account Settings: Read)
+#   CLOUDFLARE_ACCOUNT_ID
+#   OPENROUTER_API_KEY     (opcional; si falta, no se toca el secreto actual)
+name: Backend · test + deploy (Workers)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: workers-main
+  cancel-in-progress: true
+
+jobs:
+  test-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # wrangler pide token en entorno no interactivo (lo usa el e2e con wrangler dev)
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # typecheck + unit + e2e. Sin OPENROUTER_API_KEY en el entorno:
+      # los tests ejercitan el respaldo determinístico (reproducible).
+      - name: Tests (typecheck + unit + e2e)
+        run: npm test
+
+      - name: Deploy a Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      # Mantiente el secreto de IA al día con el secret del repo.
+      # Guard: si OPENROUTER_API_KEY no está definido, NO se pisa el actual.
+      - name: Sincronizar secreto OPENROUTER_API_KEY
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [ -n "$OPENROUTER_API_KEY" ]; then
+            echo "$OPENROUTER_API_KEY" | npx wrangler secret put OPENROUTER_API_KEY
+          else
+            echo "OPENROUTER_API_KEY no definido en secrets — se mantiene el secreto actual"
+          fi
